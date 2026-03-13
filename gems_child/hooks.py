@@ -27,6 +27,8 @@ app_license = "mit"
 # include js, css files in header of desk.html
 # app_include_css = "/assets/gems_child/css/gems_child.css"
 # app_include_js = "/assets/gems_child/js/gems_child.js"
+app_include_css = ["updated_gridview.bundle.css"]
+app_include_js = ["child.bundle.js"]
 
 # include js, css files in header of web template
 # web_include_css = "/assets/gems_child/css/gems_child.css"
