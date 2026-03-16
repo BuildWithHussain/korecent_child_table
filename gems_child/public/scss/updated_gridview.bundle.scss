@@ -35,7 +35,7 @@
     .grid-heading-row .grid-static-col,
     .grid-heading-row .row-check,
     .grid-heading-row .row-index {
-        height: auto !important;
+        height: 40px !important;
         background-color: var(--subtle-fg);
     }
 
@@ -97,14 +97,13 @@
                 min-width: 600px !important;
             }
 
-            .row-check {
+
+            .row-check,
+            .row-index {
                 max-width: 50px !important;
-                /* min-width: 50px !important; */
+                min-width: 50px !important;
             }
 
-            .row-index {
-                display: none !important;
-            }
 
         }
     }
@@ -208,4 +207,13 @@ button.grid-add-multiple-rows {
 
 body {
     overflow-x: hidden !important;
+}
+
+.grid-row-open .form-in-grid {
+    opacity: 1 !important;
+    height: auto !important;
+    overflow: visible !important;
+    margin: 20!important;
+    margin-left: 20px;
+    max-width: 38%;
 }

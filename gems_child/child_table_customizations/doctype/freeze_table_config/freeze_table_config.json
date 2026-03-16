@@ -1,0 +1,81 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format:{parent_doctype}-{child_field}",
+ "creation": "2026-03-16 15:17:10.691521",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "parent_doctype",
+  "child_field",
+  "freeze_columns",
+  "column_break_tfgm",
+  "enabled"
+ ],
+ "fields": [
+  {
+   "fieldname": "parent_doctype",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Parent Doctype",
+   "options": "DocType",
+   "reqd": 1
+  },
+  {
+   "fieldname": "child_field",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Child field",
+   "reqd": 1
+  },
+  {
+   "fieldname": "freeze_columns",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Freeze Columns",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_tfgm",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Enabled"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-12-08 14:43:27.525405",
+ "modified_by": "Administrator",
+ "module": "Child Table Customizations",
+ "name": "Freeze Table Config",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

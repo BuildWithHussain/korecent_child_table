@@ -41,6 +41,7 @@ export default class Grid {
         this.is_grid = true;
         this.debounced_refresh = this.refresh.bind(this);
         this.debounced_refresh = frappe.utils.debounce(this.debounced_refresh, 100);
+        this.__manual_freeze_columns = null;
     }
 
     get perm() {
@@ -61,60 +62,60 @@ export default class Grid {
 
     make() {
         let template = `
-            <div class="grid-field">
-                <label class="control-label">${__(this.df.label || "")}</label>
-                <span class="help"></span>
-                <p class="text-muted small grid-description"></p>
-                <div class="grid-custom-buttons"></div>
-                <div class="form-grid-container">
-                    <div class="form-grid">
-                        <div class="grid-heading-row"></div>
-                        <div class="grid-body">
-                            <div class="rows"></div>
-                            <div class="grid-empty text-center">
-                                <img
-                                    src="/assets/frappe/images/ui-states/grid-empty-state.svg"
-                                    alt="Grid Empty State"
-                                    class="grid-empty-illustration"
-                                >
-                                ${__("No Data")}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="small form-clickable-section grid-footer">
-                    <div class="flex justify-between">
-                        <div class="grid-buttons">
-                            <button type="button" class="btn btn-xs btn-danger grid-remove-rows hidden"
-                                data-action="delete_rows">
-                                ${__("Delete")}
-                            </button>
-                            <button type="button" class="btn btn-xs btn-danger grid-remove-all-rows hidden"
-                                data-action="delete_all_rows">
-                                ${__("Delete All")}
-                            </button>
-                            <!-- hack to allow firefox include this in tabs -->
-                            <button type="button" class="btn btn-xs btn-secondary grid-add-row">
-                                ${__("Add Row")}
-                            </button>
-                            <button type="button" class="grid-add-multiple-rows btn btn-xs btn-secondary hidden">
-                                ${__("Add Multiple")}</a>
-                            </button>
-                        </div>
-                        <div class="grid-pagination">
-                        </div>
-                        <div class="grid-bulk-actions text-right">
-                            <button type="button" class="grid-download btn btn-xs btn-secondary hidden">
-                                ${__("Download")}
-                            </button>
-                            <button type="button" class="grid-upload btn btn-xs btn-secondary hidden">
-                                ${__("Upload")}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        `;
+			<div class="grid-field">
+				<label class="control-label">${__(this.df.label || "")}</label>
+				<span class="help"></span>
+				<p class="text-muted small grid-description"></p>
+				<div class="grid-custom-buttons"></div>
+				<div class="form-grid-container">
+					<div class="form-grid">
+						<div class="grid-heading-row"></div>
+						<div class="grid-body">
+							<div class="rows"></div>
+							<div class="grid-empty text-center">
+								<img
+									src="/assets/frappe/images/ui-states/grid-empty-state.svg"
+									alt="Grid Empty State"
+									class="grid-empty-illustration"
+								>
+								${__("No Data")}
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="small form-clickable-section grid-footer">
+					<div class="flex justify-between">
+						<div class="grid-buttons">
+							<button type="button" class="btn btn-xs btn-danger grid-remove-rows hidden"
+								data-action="delete_rows">
+								${__("Delete")}
+							</button>
+							<button type="button" class="btn btn-xs btn-danger grid-remove-all-rows hidden"
+								data-action="delete_all_rows">
+								${__("Delete All")}
+							</button>
+							<!-- hack to allow firefox include this in tabs -->
+							<button type="button" class="btn btn-xs btn-secondary grid-add-row">
+								${__("Add Row")}
+							</button>
+							<button type="button" class="grid-add-multiple-rows btn btn-xs btn-secondary hidden">
+								${__("Add Multiple")}</a>
+							</button>
+						</div>
+						<div class="grid-pagination">
+						</div>
+						<div class="grid-bulk-actions text-right">
+							<button type="button" class="grid-download btn btn-xs btn-secondary hidden">
+								${__("Download")}
+							</button>
+							<button type="button" class="grid-upload btn btn-xs btn-secondary hidden">
+								${__("Upload")}
+							</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		`;
 
         this.wrapper = $(template).appendTo(this.parent);
         $(this.parent).addClass("form-group");
@@ -165,8 +166,8 @@ export default class Grid {
         let $help = $(this.parent).find("span.help");
         $help.empty();
         $(`<a href="${this.df.documentation_url}" target="_blank">
-            ${frappe.utils.icon("help", "sm")}
-        </a>`).appendTo($help);
+			${frappe.utils.icon("help", "sm")}
+		</a>`).appendTo($help);
     }
 
     setup_grid_pagination() {
@@ -370,6 +371,24 @@ export default class Grid {
         }
 
         this.filter_applied && this.update_search_columns();
+
+        // Apply horizontal scroll and freeze columns to header
+        if (this.header_row && this.header_row.enable_horizontal_scroll) {
+            this.header_row.enable_horizontal_scroll();
+        }
+        if (this.header_row && this.header_row.apply_freeze_columns) {
+            this.header_row.apply_freeze_columns();
+        }
+    }
+
+    set_manual_freeze_from_header(columnCount) {
+        const normalized = cint(columnCount);
+        if (normalized <= 0 || this.__manual_freeze_columns === normalized) {
+            this.__manual_freeze_columns = null;
+        } else {
+            this.__manual_freeze_columns = normalized;
+        }
+        if (this.refresh) this.refresh();
     }
 
     update_search_columns() {
@@ -433,6 +452,28 @@ export default class Grid {
         this.grid_pagination.check_page_number();
         this.wrapper.find(".grid-empty").toggleClass("hidden", Boolean(this.data.length));
 
+        // Apply horizontal scroll and freeze columns to all rows
+        if (this.grid_rows && this.grid_rows.length > 0) {
+            this.grid_rows.forEach((gridRow) => {
+                if (gridRow && gridRow.enable_horizontal_scroll) {
+                    gridRow.enable_horizontal_scroll();
+                }
+                if (gridRow && gridRow.apply_freeze_columns) {
+                    gridRow.apply_freeze_columns();
+                }
+            });
+        }
+
+        // Apply to header row
+        if (this.header_row) {
+            if (this.header_row.enable_horizontal_scroll) {
+                this.header_row.enable_horizontal_scroll();
+            }
+            if (this.header_row.apply_freeze_columns) {
+                this.header_row.apply_freeze_columns();
+            }
+        }
+
         // toolbar
         this.setup_toolbar();
         this.toggle_checkboxes(this.display_status !== "Read");
@@ -487,6 +528,14 @@ export default class Grid {
                     grid: this,
                 });
                 this.grid_rows[ri] = grid_row;
+            }
+
+            // Apply horizontal scroll and freeze columns
+            if (grid_row && grid_row.enable_horizontal_scroll) {
+                grid_row.enable_horizontal_scroll();
+            }
+            if (grid_row && grid_row.apply_freeze_columns) {
+                grid_row.apply_freeze_columns();
             }
 
             this.grid_rows_by_docname[d.name] = grid_row;
@@ -680,10 +729,10 @@ export default class Grid {
     get_modal_data() {
         return this.df.get_data
             ? this.df.get_data().filter((data) => {
-                    if (!this.deleted_docs || !this.deleted_docs.includes(data.name)) {
-                        return data;
-                    }
-              })
+                if (!this.deleted_docs || !this.deleted_docs.includes(data.name)) {
+                    return data;
+                }
+            })
             : [];
     }
 
@@ -914,7 +963,7 @@ export default class Grid {
 
     // setup_visible_columns() {
     // 	if (this.visible_columns && this.visible_columns.length > 0) return;
-    
+
     // 	this.user_defined_columns = [];
     // 	this.setup_user_defined_columns();
     // 	var total_colsize = 1,
@@ -922,18 +971,18 @@ export default class Grid {
     // 			this.user_defined_columns && this.user_defined_columns.length > 0
     // 				? this.user_defined_columns
     // 				: this.editable_fields || this.docfields;
-    
+
     // 	this.visible_columns = [];
-    
+
     // 	for (var ci in fields) {
     // 		var _df = fields[ci];
-    
+
     // 		// get docfield if from fieldname
     // 		df =
     // 			this.user_defined_columns && this.user_defined_columns.length > 0
     // 				? _df
     // 				: this.fields_map[_df.fieldname];
-    
+
     // 		if (
     // 			df &&
     // 			!df.hidden &&
@@ -946,7 +995,7 @@ export default class Grid {
     // 			} else {
     // 				this.update_default_colsize(df);
     // 			}
-    
+
     // 			// attach formatter on refresh
     // 			if (
     // 				df.fieldtype == "Link" &&
@@ -959,13 +1008,13 @@ export default class Grid {
     // 					df.formatter = docfield.formatter;
     // 				}
     // 			}
-    
+
     // 			total_colsize += df.colsize;
     // 			if (total_colsize > 20) return false; // Increased limit to 20
     // 			this.visible_columns.push([df, df.colsize]);
     // 		}
     // 	}
-    
+
     // 	// redistribute if total-col size is less than 12
     // 	var passes = 0;
     // 	while (total_colsize < 20 && passes < 20) { // Adjusted loop conditions
@@ -981,19 +1030,19 @@ export default class Grid {
     // 					// don't increase col size of these fields in first 3 passes
     // 					continue;
     // 				}
-    
+
     // 				this.visible_columns[i][1] += 1;
     // 				total_colsize++;
     // 			}
-    
+
     // 			if (total_colsize > 20) break;
     // 		}
     // 		passes++;
     // 	}
-    
-        
+
+
     // }
-    
+
 
     setup_visible_columns() {
         if (this.visible_columns && this.visible_columns.length > 0) return;
@@ -1059,7 +1108,7 @@ export default class Grid {
                     if (
                         passes < 3 &&
                         ["Int", "Currency", "Float", "Check", "Percent"].indexOf(df.fieldtype) !==
-                            -1
+                        -1
                     ) {
                         // don't increase col size of these fields in first 3 passes
                         continue;

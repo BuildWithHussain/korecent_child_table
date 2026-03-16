@@ -253,14 +253,14 @@ export default class GridRow {
 
             this.row_check = $(
                 `<div class="row-check sortable-handle col">
-                    ${this.row_check_html}
-                </div>`
+					${this.row_check_html}
+				</div>`
             ).appendTo(this.row);
 
             this.row_index = $(
                 `<div class="row-index sortable-handle col">
-                    <span>${txt}</span>
-                </div>`
+					<span>${txt}</span>
+				</div>`
             )
                 .appendTo(this.row)
                 .on("click", function (e) {
@@ -273,8 +273,8 @@ export default class GridRow {
 
             this.row_index = $(
                 `<div class="row-index col search">
-                    <input type="text" class="form-control input-xs text-center" >
-                </div>`
+					<input type="text" class="form-control input-xs text-center" >
+				</div>`
             ).appendTo(this.row);
 
             this.row_index.find("input").on(
@@ -336,10 +336,10 @@ export default class GridRow {
                 if (!this.configure_columns) {
                     const edit_msg = __("Edit", "", "Edit grid row");
                     this.open_form_button = $(`
-                        <div class="btn-open-row" data-toggle="tooltip" data-placement="right" title="${edit_msg}">
-                            <a>${frappe.utils.icon("edit", "xs")}</a>
-                        </div>
-                    `)
+						<div class="btn-open-row" data-toggle="tooltip" data-placement="right" title="${edit_msg}">
+							<a>${frappe.utils.icon("edit", "xs")}</a>
+						</div>
+					`)
                         .appendTo(this.open_form_button)
                         .on("click", function () {
                             me.toggle_view();
@@ -362,18 +362,18 @@ export default class GridRow {
 
         if (this.configure_columns && this.frm) {
             this.configure_columns_button = $(`
-                <div class="col grid-static-col d-flex justify-content-center" style="cursor: pointer;">
-                    <a>${frappe.utils.icon("setting-gear", "sm", "", "filter: opacity(0.5)")}</a>
-                </div>
-            `)
+				<div class="col grid-static-col d-flex justify-content-center" style="cursor: pointer;">
+					<a>${frappe.utils.icon("setting-gear", "sm", "", "filter: opacity(0.5)")}</a>
+				</div>
+			`)
                 .appendTo(this.row)
                 .on("click", () => {
                     this.configure_dialog_for_columns_selector();
                 });
         } else if (this.configure_columns && !this.frm) {
             this.configure_columns_button = $(`
-                <div class="col grid-static-col"></div>
-            `).appendTo(this.row);
+				<div class="col grid-static-col"></div>
+			`).appendTo(this.row);
         }
     }
 
@@ -428,24 +428,24 @@ export default class GridRow {
         this.fields_html_wrapper = this.grid_settings_dialog.get_field("fields_html").$wrapper[0];
 
         $(`
-            <div class='form-group'>
-                <div class='row' style='margin:0px; margin-bottom:10px;'>
-                    <div class='col-6 col-md-8'>
-                        ${__("Fieldname").bold()}
-                    </div>
-                    <div class='col-6 col-md-4' style='padding-left:5px;'>
-                        ${__("Column Width").bold()}
-                    </div>
-                </div>
-                <div class='control-input-wrapper selected-fields'>
-                </div>
-                <p class='help-box small text-muted'>
-                    <a class='add-new-fields text-muted'>
-                        + ${__("Add / Remove Columns")}
-                    </a>
-                </p>
-            </div>
-        `).appendTo(this.fields_html_wrapper);
+			<div class='form-group'>
+				<div class='row' style='margin:0px; margin-bottom:10px;'>
+					<div class='col-6 col-md-8'>
+						${__("Fieldname").bold()}
+					</div>
+					<div class='col-6 col-md-4' style='padding-left:5px;'>
+						${__("Column Width").bold()}
+					</div>
+				</div>
+				<div class='control-input-wrapper selected-fields'>
+				</div>
+				<p class='help-box small text-muted'>
+					<a class='add-new-fields text-muted'>
+						+ ${__("Add / Remove Columns")}
+					</a>
+				</p>
+			</div>
+		`).appendTo(this.fields_html_wrapper);
     }
 
     column_selector_for_dialog() {
@@ -536,33 +536,33 @@ export default class GridRow {
                 let docfield = frappe.meta.get_docfield(this.grid.doctype, d.fieldname);
 
                 fields += `
-                    <div class='control-input flex align-center form-control fields_order sortable-handle sortable'
-                        style='display: block; margin-bottom: 5px; padding: 0 8px; cursor: pointer; height: 32px;' data-fieldname='${docfield.fieldname
+					<div class='control-input flex align-center form-control fields_order sortable-handle sortable'
+						style='display: block; margin-bottom: 5px; padding: 0 8px; cursor: pointer; height: 32px;' data-fieldname='${docfield.fieldname
                     }'
-                        data-label='${docfield.label}' data-type='${docfield.fieldtype}'>
+						data-label='${docfield.label}' data-type='${docfield.fieldtype}'>
 
-                        <div class='row'>
-                            <div class='col-1' style='padding-top: 4px;'>
-                                <a style='cursor: grabbing;'>${frappe.utils.icon("drag", "xs")}</a>
-                            </div>
-                            <div class='col-6 col-md-8' style='padding-right:0px; padding-top: 5px;'>
-                                ${__(docfield.label, null, docfield.parent)}
-                            </div>
-                            <div class='col-3 col-md-2' style='padding-left:0px; padding-top: 2px; margin-top:-2px;' title='${__(
+						<div class='row'>
+							<div class='col-1' style='padding-top: 4px;'>
+								<a style='cursor: grabbing;'>${frappe.utils.icon("drag", "xs")}</a>
+							</div>
+							<div class='col-6 col-md-8' style='padding-right:0px; padding-top: 5px;'>
+								${__(docfield.label, null, docfield.parent)}
+							</div>
+							<div class='col-3 col-md-2' style='padding-left:0px; padding-top: 2px; margin-top:-2px;' title='${__(
                         "Columns"
                     )}'>
-                                <input class='form-control column-width my-1 input-xs text-right'
-                                style='height: 24px; max-width: 80px; background: var(--bg-color);'
-                                    value='${docfield.columns || cint(d.columns)}'
-                                    data-fieldname='${docfield.fieldname}' style='background-color: var(--modal-bg); display: inline'>
-                            </div>
-                            <div class='col-1' style='padding-top: 3px;'>
-                                <a class='text-muted remove-field' data-fieldname='${docfield.fieldname}'>
-                                    <i class='fa fa-trash-o' aria-hidden='true'></i>
-                                </a>
-                            </div>
-                        </div>
-                    </div>`;
+								<input class='form-control column-width my-1 input-xs text-right'
+								style='height: 24px; max-width: 80px; background: var(--bg-color);'
+									value='${docfield.columns || cint(d.columns)}'
+									data-fieldname='${docfield.fieldname}' style='background-color: var(--modal-bg); display: inline'>
+							</div>
+							<div class='col-1' style='padding-top: 3px;'>
+								<a class='text-muted remove-field' data-fieldname='${docfield.fieldname}'>
+									<i class='fa fa-trash-o' aria-hidden='true'></i>
+								</a>
+							</div>
+						</div>
+					</div>`;
             });
         }
 
@@ -816,14 +816,14 @@ export default class GridRow {
         ).appendTo(this.row);
 
         let $search_input = $(`
-            <input
-                type="text"
-                class="form-control input-xs ${input_class}"
-                title="${title}"
-                data-fieldtype="${df.fieldtype}"
-                ${is_disabled}
-            >
-        `).appendTo($col);
+			<input
+				type="text"
+				class="form-control input-xs ${input_class}"
+				title="${title}"
+				data-fieldtype="${df.fieldtype}"
+				${is_disabled}
+			>
+		`).appendTo($col);
 
         this.search_columns[df.fieldname] = $col;
 
@@ -936,6 +936,7 @@ export default class GridRow {
         )
             .attr("data-fieldname", df.fieldname)
             .attr("data-fieldtype", df.fieldtype)
+            .attr("data-column-index", ci)
             .data("df", df)
             .appendTo(this.row)
             // initialize grid for horizontal scroll on mobile devices.
@@ -1026,6 +1027,27 @@ export default class GridRow {
         // set title attribute to see full label for columns in the heading row
         if (!this.doc) {
             $col.attr("title", txt);
+
+            // Add click handler for header to freeze columns
+            if (this.grid && this.grid.set_manual_freeze_from_header) {
+                const gridRow = this;
+                $col.off("click.freeze").on("click.freeze", function (e) {
+                    // Only process if clicking directly on the column header, not on nested elements
+                    if ($(e.target).closest(".grid-static-col").is(this) &&
+                        !$(e.target).is("input, select, textarea, button, a")) {
+
+                        const columnIndex = cint($(this).attr("data-column-index"));
+                        if (columnIndex !== undefined && columnIndex !== null && gridRow.grid) {
+                            // Calculate total freeze columns:
+                            // row-check (1) + row-index (1) + data columns from 0 to columnIndex inclusive (columnIndex + 1)
+                            // Total = 2 + (columnIndex + 1) = columnIndex + 3
+                            const totalFreezeColumns = columnIndex + 3;
+                            gridRow.grid.set_manual_freeze_from_header(totalFreezeColumns);
+                            e.stopPropagation();
+                        }
+                    }
+                });
+            }
         }
         df.fieldname && $col.static_area.toggleClass("reqd", Boolean(df.reqd));
 
@@ -1496,5 +1518,115 @@ export default class GridRow {
     }
     toggle_editable(fieldname, editable) {
         this.set_field_property(fieldname, "read_only", editable ? 0 : 1);
+    }
+
+    enable_horizontal_scroll() {
+        if (!this.row || !this.grid || !this.grid.wrapper) return;
+
+        const container = this.grid.wrapper.find(".form-grid-container");
+        const formGrid = this.grid.wrapper.find(".form-grid");
+
+        if (container.length && formGrid.length) {
+            container.css({
+                "overflow-x": "auto",
+                "overflow-y": "hidden",
+                "-webkit-overflow-scrolling": "touch"
+            }).addClass("frappe-grid-scroll");
+
+            formGrid.css({
+                "min-width": "max-content",
+                "position": "relative"
+            }).addClass("frappe-grid-scroll-table");
+
+            if (this.row) {
+                this.row.css({
+                    "display": "flex",
+                    "flex-wrap": "nowrap",
+                    "min-width": "max-content",
+                    "width": "max-content"
+                });
+
+                this.row.find(".grid-static-col").css({
+                    "flex": "0 0 auto",
+                    "box-sizing": "border-box"
+                });
+            }
+        }
+    }
+
+    apply_freeze_columns() {
+        if (!this.row || !this.wrapper) return;
+
+        let freezeColumns = 0;
+        if (this.grid && this.grid.__manual_freeze_columns !== null && this.grid.__manual_freeze_columns !== undefined) {
+            freezeColumns = cint(this.grid.__manual_freeze_columns);
+        } else if (this.grid && this.grid.df && this.grid.df.freeze_columns) {
+            freezeColumns = cint(this.grid.df.freeze_columns);
+        }
+
+        this.wrapper.removeClass("frappe-freeze-row");
+        this.row.find(".row-check, .row-index, .grid-static-col").removeClass("frappe-freeze-col");
+        this.row.find(".row-check, .row-index, .grid-static-col").css({
+            "position": "",
+            "left": "",
+            "background": "",
+            "z-index": "",
+            "box-shadow": ""
+        });
+
+        if (freezeColumns <= 0) return;
+
+        this.wrapper.addClass("frappe-freeze-row");
+
+        let leftOffset = 0;
+        const rowCheck = this.row.find(".row-check");
+        const rowIndex = this.row.find(".row-index");
+        const gearIconCol = this.row.find(".gear-icon.grid-static-col");
+        if (rowCheck.length && freezeColumns > 0) {
+            rowCheck.css({
+                "position": "sticky",
+                "left": leftOffset + "px",
+                "background": "var(--card-bg, var(--bg-color, #fff))",
+                "z-index": "6",
+                "box-shadow": "2px 0 6px -4px rgba(9, 30, 66, 0.35)"
+            }).addClass("frappe-freeze-col");
+            leftOffset += rowCheck.outerWidth() || 48;
+        }
+
+        if (gearIconCol.length && freezeColumns > 1) {
+            gearIconCol.css({
+                "position": "sticky",
+                "left": leftOffset + "px",
+                "background": "var(--card-bg, var(--bg-color, #fff))",
+                "z-index": "6",
+                "box-shadow": "2px 0 6px -4px rgba(9, 30, 66, 0.35)"
+            }).addClass("frappe-freeze-col");
+            leftOffset += gearIconCol.outerWidth() || 48;
+        }
+        if (rowIndex.length && freezeColumns > 2) {
+            rowIndex.css({
+                "position": "sticky",
+                "left": leftOffset + "px",
+                "background": "var(--card-bg, var(--bg-color, #fff))",
+                "z-index": "6",
+                "box-shadow": "2px 0 6px -4px rgba(9, 30, 66, 0.35)"
+            }).addClass("frappe-freeze-col");
+            leftOffset += rowIndex.outerWidth() || 48;
+        }
+
+        const dataColumns = this.row.find(".grid-static-col[data-fieldname]").toArray();
+        const columnsToFreeze = Math.max(0, freezeColumns - 3);
+
+        dataColumns.slice(0, columnsToFreeze).forEach((col) => {
+            const $col = $(col);
+            $col.css({
+                "position": "sticky",
+                "left": leftOffset + "px",
+                "background": "var(--card-bg, var(--bg-color, #fff))",
+                "z-index": "5",
+                "box-shadow": "2px 0 6px -4px rgba(9, 30, 66, 0.2)"
+            }).addClass("frappe-freeze-col");
+            leftOffset += $col.outerWidth() || 0;
+        });
     }
 }

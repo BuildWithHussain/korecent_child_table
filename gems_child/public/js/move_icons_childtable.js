@@ -150,45 +150,38 @@ function init_grid_icons(frm) {
 	if (!child_tables || frm.is_new()) return;
 
 	frappe.after_ajax(() => {
-		wait_for_grids(frm, child_tables);
+		child_tables
+			.map(f => frm.fields_dict[f]?.grid)
+			.filter(Boolean)
+			.forEach(grid => {
+				bump_freeze_columns(grid);
+				move_icons(grid);
+			});
 	});
 }
 
-function wait_for_grids(frm, child_tables) {
-	const grids = child_tables
-		.map(f => frm.fields_dict[f]?.grid)
-		.filter(Boolean);
+function bump_freeze_columns(grid) {
+	if (!grid || !grid.field || !grid.field.df) return;
 
-	if (!grids.length) return;
+	const df = grid.field.df;
 
-	grids.forEach(grid => move_icons(frm, grid));
+	// prevent multiple increments
+	if (df.__icons_freeze_bumped) return;
+
+	df.freeze_columns = cint(df.freeze_columns || 0) + 1;
+	df.__icons_freeze_bumped = true;
 }
 
 /* =========================================================
    ICONS MOVE LOGIC
    ========================================================= */
 
-function move_icons(frm, grid) {
-	// Prevent multiple observers
+function move_icons(grid) {
 	if (grid.__icons_initialized) return;
 	grid.__icons_initialized = true;
 
-	let repositionScheduled = false;
-
-	const observer = new MutationObserver(function (mutations) {
-		const hasRelevantChanges = mutations.some(mutation =>
-			mutation.type === 'childList' &&
-			mutation.addedNodes.length > 0 &&
-			$(mutation.addedNodes).filter('.grid-row').length > 0
-		);
-
-		if (hasRelevantChanges && !repositionScheduled) {
-			repositionScheduled = true;
-			requestAnimationFrame(() => {
-				repositionIcons(frm, grid);
-				repositionScheduled = false;
-			});
-		}
+	const observer = new MutationObserver(() => {
+		requestAnimationFrame(() => repositionIcons(grid));
 	});
 
 	observer.observe(grid.wrapper[0], {
@@ -196,46 +189,53 @@ function move_icons(frm, grid) {
 		subtree: true
 	});
 
-	repositionIcons(frm, grid);
+	repositionIcons(grid);
 }
 
-function repositionIcons(frm, grid) {
-	const $unprocessedRows = grid.wrapper.find(".grid-row").not('.icons-moved');
-	if (!$unprocessedRows.length) return;
+function repositionIcons(grid) {
+	const $rows = grid.wrapper.find(".grid-row").not(".icons-moved");
+	if (!$rows.length) return;
 
-	$unprocessedRows.each(function () {
+	$rows.each(function () {
 		const $row = $(this);
-		const $editBtnCol = $row.find(".btn-open-row").closest(".col");
-		const $gearCol = $row
-			.find(".grid-static-col.d-flex.justify-content-center[style*='cursor']")
-			.first();
+		const $editCol = $row.find(".btn-open-row").closest(".col");
+		const $gearCol = $row.find(".grid-static-col[style*='cursor']").first();
 
-		if (!$editBtnCol.length && !$gearCol.length) {
-			$row.addClass('icons-moved');
+		if (!$editCol.length && !$gearCol.length) {
+			$row.addClass("icons-moved");
 			return;
 		}
 
-		const $combined = $(
-			'<div class="gear-icon col grid-static-col d-flex justify-content-center" style="cursor:pointer;"></div>'
-		);
+		const $iconCol = $(`
+			<div class="gear-icon col grid-static-col d-flex justify-content-center" style="cursor:pointer;"></div>
+		`);
 
-		if ($editBtnCol.length) $combined.append($editBtnCol.children());
-		if ($gearCol.length) $combined.append($gearCol.children());
+		if ($editCol.length) $iconCol.append($editCol.children());
+		if ($gearCol.length) $iconCol.append($gearCol.children());
 
-		$editBtnCol.remove();
+		$editCol.remove();
 		$gearCol.remove();
 
-		$row.find(".row-check").after($combined);
-		$row.addClass('icons-moved');
+		$row.find(".row-check").after($iconCol);
+		$row.addClass("icons-moved");
+
+		const rowInstance = $row.data("grid_row");
+		rowInstance?.apply_freeze_columns?.();
 	});
 
-	if (!grid.wrapper.data('gear-click-bound')) {
-		grid.wrapper.on("click.gear", ".gear-icon a", function (e) {
-			e.preventDefault();
-			const rowIndex = $(this).closest(".grid-row").index();
-			const rowInstance = grid.grid_rows[rowIndex]
-			rowInstance.configure_dialog_for_columns_selector();
-		});
-		grid.wrapper.data('gear-click-bound', true);
-	}
+	bind_gear_click(grid);
+}
+
+function bind_gear_click(grid) {
+	if (grid.wrapper.data("gear-click-bound")) return;
+
+	grid.wrapper.on("click.gear", ".gear-icon a", function (e) {
+		e.preventDefault();
+		const rowIndex = $(this).closest(".grid-row").index();
+		const row = grid.grid_rows[rowIndex];
+		row?.configure_dialog_for_columns_selector();
+	});
+
+	grid.wrapper.data("gear-click-bound", true);
+	
 }
